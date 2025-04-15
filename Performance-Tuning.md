@@ -25,6 +25,8 @@ Memory requirements based on player count:
 | 15-30 players | 6-8GB | Recommended for larger servers with multiple plugins |
 | 30+ players | 10GB+ | For busy servers with many plugins and large worlds |
 
+> **Note**: This image is designed to use container runtime limits. The Java runtime will automatically detect and adapt to the container's memory limits, so you don't need to specify Java memory flags (Xms/Xmx) directly.
+
 ### Kubernetes Memory Management
 
 If you're using Kubernetes, consider using the Vertical Pod Autoscaler:
@@ -63,12 +65,14 @@ If you need to customize them, use the `JAVAFLAGS` environment variable:
 ```bash
 docker run -d \
   --name minecraft-server \
-  -e JAVAFLAGS="-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true -Xms4G -Xmx4G" \
+  -e JAVAFLAGS="-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true" \
   -p 25565:25565/tcp \
   -p 25565:25565/udp \
   -v /path/to/data:/data \
   lexfrei/papermc:latest
 ```
+
+> **Important**: Do not set `-Xms` or `-Xmx` flags in `JAVAFLAGS`. The container automatically uses Docker's memory limits to configure the Java heap appropriately. Setting these manually can interfere with container memory management.
 
 ### Key JVM Parameters Explained
 
@@ -76,7 +80,6 @@ docker run -d \
 - `-XX:MaxGCPauseMillis=200`: Target max GC pause time of 200ms
 - `-XX:G1NewSizePercent=30`: Allocate 30% of heap to the young generation
 - `-XX:G1ReservePercent=20`: Reserve 20% of heap to avoid full GC
-- `-Xms4G -Xmx4G`: Set min and max heap size to 4GB (should match container limit)
 
 ## Server Configuration Optimization
 
@@ -290,3 +293,10 @@ Run a controlled load test with simulation players:
 3. Monitor TPS (ticks per second) with `/tps`
 
 Target TPS should stay at 19-20. If it drops below 18, apply more optimizations.
+
+## External Resources
+
+- [PaperMC Performance Tuning Guide](https://docs.papermc.io/paper/optimization)
+- [Aikar's Flags Explanation](https://docs.papermc.io/paper/aikars-flags)
+- [Paper GitHub Wiki](https://github.com/PaperMC/Paper/wiki)
+- [Minecraft Server Optimization Guide](https://github.com/YouHaveTrouble/minecraft-optimization)

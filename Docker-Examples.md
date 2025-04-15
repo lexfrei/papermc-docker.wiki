@@ -2,7 +2,7 @@
 
 This page provides examples of how to use the PaperMC Docker image with vanilla Docker commands, without requiring Docker Compose or Kubernetes.
 
-> **Version Tag Note**: These examples use the `latest` tag which is appropriate for testing. For production environments, it's recommended to replace `latest` with a specific version-build tag (e.g., `<version>-<build>`) to ensure stability and predictability. You can find available tags on [Docker Hub](https://hub.docker.com/r/lexfrei/papermc/tags).
+> **Version Tag Note**: These examples use the `latest` tag which is appropriate for testing. For production environments, it's recommended to replace `latest` with a specific version-build tag (e.g., `1.21.5-20`) to ensure stability and predictability. You can find available tags on [Docker Hub](https://hub.docker.com/r/lexfrei/papermc/tags).
 
 ## Basic Server Setup
 
@@ -18,16 +18,18 @@ docker run -d \
   lexfrei/papermc:latest
 ```
 
-> **Note**: For production environments, replace `latest` with a specific version-build tag (e.g., `<version>-<build>`) after testing.
-
 This command:
 - Creates a detached container named "minecraft-server"
 - Maps port 25565 (both TCP and UDP) to the host
 - Limits memory to 4GB
 - Mounts a local directory for data persistence
-- Uses a specific Minecraft version tag
+- Uses the latest Minecraft version
 
-## Setting Memory Limits
+> **Note**: This image is designed to use container runtime limits. The Java runtime will automatically detect and adapt to the container's memory limits, so you don't need to specify Java memory flags (Xms/Xmx) directly.
+
+## Resource Management
+
+### Memory Limits
 
 Memory limits should be set based on expected player count and plugin usage:
 
@@ -60,7 +62,7 @@ docker run -d \
   lexfrei/papermc:1.21.5
 ```
 
-## CPU Resource Controls
+### CPU Resource Controls
 
 You can limit or reserve CPU resources to ensure stable server performance:
 
@@ -104,7 +106,7 @@ docker run -d \
   --name minecraft-stable \
   -p 25565:25565 \
   -v /path/to/data:/data \
-  lexfrei/papermc:<version>-<build>
+  lexfrei/papermc:1.21.5-20  # Specific version and build
 ```
 
 Check [Docker Hub](https://hub.docker.com/r/lexfrei/papermc/tags) for available version-build tags.
@@ -116,33 +118,18 @@ Customize server behavior with environment variables:
 ```bash
 docker run -d \
   --name minecraft-server \
-  -e JAVAFLAGS="-Xms2G -Xmx4G -XX:+UseG1GC" \
+  -e JAVAFLAGS="-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200" \
   -e PAPERMC_FLAGS="--nojline --forceUpgrade" \
   -p 25565:25565 \
   -v /path/to/data:/data \
   lexfrei/papermc:latest
 ```
 
-## Plugin Installation
+> **Important**: Do not set `-Xms` or `-Xmx` flags in `JAVAFLAGS`. The container automatically uses Docker's memory limits to configure the Java heap appropriately. Setting these manually can interfere with container memory management.
 
-Add plugins to your server by placing them in the mounted data directory:
+## Special Use Cases
 
-```bash
-# First, start the server with a mounted volume
-docker run -d \
-  --name minecraft-server \
-  -p 25565:25565 \
-  -v /path/to/data:/data \
-  lexfrei/papermc:latest
-
-# Then, add plugins to the plugins directory
-cp your-plugin.jar /path/to/data/plugins/
-
-# If needed, restart the server to load the plugins
-docker restart minecraft-server
-```
-
-## RCON for Remote Management
+### RCON for Remote Management
 
 Enable RCON for remote server management:
 
@@ -163,7 +150,7 @@ docker run -d \
   lexfrei/papermc:latest
 ```
 
-## DynMap Web Interface
+### DynMap Web Interface
 
 Set up DynMap with its web interface:
 
@@ -179,7 +166,9 @@ docker run -d \
 
 After adding the DynMap plugin to the plugins directory, you can access the web interface at http://your-server-ip:8123.
 
-## Proper Shutdown
+## Container Management
+
+### Proper Shutdown
 
 Ensure proper world saving by giving the server time to shut down gracefully:
 
@@ -189,7 +178,7 @@ docker stop --time=30 minecraft-server
 
 This sends a signal to the container and waits up to 30 seconds for it to shut down cleanly before forcing termination.
 
-## Automatic Restarts
+### Automatic Restarts
 
 Configure the container to automatically restart after crashes or system reboots:
 
@@ -202,33 +191,7 @@ docker run -d \
   lexfrei/papermc:latest
 ```
 
-## Custom Server Properties
-
-Configure your server by creating a custom server.properties file:
-
-```bash
-# Create server.properties file in your data directory
-cat > /path/to/data/server.properties << EOF
-server-port=25565
-motd=My Custom Minecraft Server
-max-players=20
-view-distance=10
-gamemode=survival
-difficulty=normal
-pvp=true
-enable-command-block=true
-spawn-protection=0
-EOF
-
-# Run the server
-docker run -d \
-  --name minecraft-server \
-  -p 25565:25565 \
-  -v /path/to/data:/data \
-  lexfrei/papermc:latest
-```
-
-## Viewing Logs
+### Viewing Logs
 
 View server logs to troubleshoot issues:
 
@@ -243,7 +206,7 @@ docker logs --tail 100 minecraft-server
 docker logs --since 2023-01-01T00:00:00 minecraft-server
 ```
 
-## Checking Server Status
+### Checking Server Status
 
 Check if your server is running and view container details:
 
@@ -275,7 +238,8 @@ docker rm minecraft-server
 # Start a new container with the updated image
 docker run -d \
   --name minecraft-server \
-  -p 25565:25565 \
+  -p 25565:25565/tcp \
+  -p 25565:25565/udp \
   -v /path/to/data:/data \
   lexfrei/papermc:latest
 ```
@@ -310,3 +274,36 @@ tar -xzf minecraft-backup.tar.gz -C /path/to/data
 # Restart the server
 docker start minecraft-server
 ```
+
+## Custom Server Properties
+
+Configure your server by creating a custom server.properties file:
+
+```bash
+# Create server.properties file in your data directory
+cat > /path/to/data/server.properties << EOF
+server-port=25565
+motd=My Custom Minecraft Server
+max-players=20
+view-distance=10
+gamemode=survival
+difficulty=normal
+pvp=true
+enable-command-block=true
+spawn-protection=0
+EOF
+
+# Run the server
+docker run -d \
+  --name minecraft-server \
+  -p 25565:25565 \
+  -v /path/to/data:/data \
+  lexfrei/papermc:latest
+```
+
+## External Resources
+
+- [Docker Documentation](https://docs.docker.com/)
+- [Docker Run Reference](https://docs.docker.com/engine/reference/run/)
+- [PaperMC Documentation](https://docs.papermc.io/)
+- [Minecraft Server Administration Guide](https://minecraft.wiki/w/Tutorials/Server_administration)

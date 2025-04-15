@@ -42,6 +42,8 @@ To modify these settings:
 2. Edit the `server.properties` file in your mounted volume
 3. Start the server (`docker start minecraft-server`)
 
+> **External Resource**: For a complete list of server.properties options and their meanings, see the [Minecraft Wiki Server.properties page](https://minecraft.wiki/w/Server.properties).
+
 ## Memory Allocation
 
 Unlike many other Minecraft Docker containers, this image doesn't use memory-related environment variables. Instead, it relies on Docker's memory limits:
@@ -54,6 +56,8 @@ docker run -d \
   lexfrei/papermc:latest
 ```
 
+> **Important**: This image is designed to use container runtime limits. The Java runtime will automatically detect and adapt to the container's memory limits, so you don't need to specify Java memory flags (Xms/Xmx) directly.
+
 ## Advanced Java Flags
 
 The container uses Aikar's flags by default, which are optimized for PaperMC servers. You can override these by setting the `JAVAFLAGS` environment variable:
@@ -61,12 +65,16 @@ The container uses Aikar's flags by default, which are optimized for PaperMC ser
 ```bash
 docker run -d \
   --name minecraft-server \
-  -e JAVAFLAGS="-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true -Xms4G -Xmx4G" \
+  -e JAVAFLAGS="-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true" \
   -p 25565:25565/tcp \
   -p 25565:25565/udp \
   -v /path/to/data:/data \
   lexfrei/papermc:latest
 ```
+
+> **Warning**: Do not set `-Xms` or `-Xmx` flags in `JAVAFLAGS`. The container automatically uses Docker's memory limits to configure the Java heap appropriately. Setting these manually can interfere with container memory management.
+
+> **External Resource**: Learn more about Aikar's flags and why they're recommended at [PaperMC's Aikar's Flags Documentation](https://docs.papermc.io/paper/aikars-flags).
 
 ## PaperMC Configuration
 
@@ -78,6 +86,8 @@ PaperMC has its own configuration files for more advanced settings:
 - `/data/config/paper-global.yml` - Global server settings
 
 These files contain many performance-related settings that can be tuned for your specific needs.
+
+> **External Resource**: For detailed documentation on PaperMC's configuration options, see the [PaperMC Configuration Documentation](https://docs.papermc.io/paper/configuration).
 
 ### Example paper-global.yml Settings
 
@@ -127,6 +137,8 @@ docker run -d \
   -v /path/to/data:/data \
   lexfrei/papermc:latest
 ```
+
+> **External Resource**: Learn more about RCON at the [Minecraft Wiki RCON page](https://minecraft.wiki/w/RCON).
 
 ## Logging Configuration
 
@@ -178,6 +190,8 @@ cat /path/to/data/logs/latest.log
 </Configuration>
 ```
 
+> **External Resource**: For more information on Log4j2 configuration, see the [Apache Log4j2 Configuration Documentation](https://logging.apache.org/log4j/2.x/manual/configuration.html).
+
 ## Whitelist and Permissions
 
 ### Setting Up a Whitelist
@@ -219,3 +233,5 @@ Permission levels:
 - 2: Gamemaster (can use basic commands)
 - 3: Admin (can use most commands)
 - 4: Owner (can use all commands)
+
+> **External Resource**: Learn more about server permissions at the [Minecraft Wiki Server Operator page](https://minecraft.wiki/w/Server_Operator).

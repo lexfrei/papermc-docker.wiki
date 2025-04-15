@@ -4,18 +4,22 @@ Welcome to the PaperMC Docker image wiki! This wiki provides detailed documentat
 
 ## Quick Navigation
 
-- [Getting Started](Getting-Started) - Basic setup and usage instructions
-- [Docker Examples](Docker-Examples) - Vanilla Docker command examples
-- [Configuration](Configuration) - Detailed configuration options
-- [Plugins](Plugins) - Installing and managing plugins
-- [Deployment](Deployment) - Deployment guides for different environments
-  - [Docker Compose](Docker-Compose)
-  - [Kubernetes](Kubernetes)
-- [Performance Tuning](Performance-Tuning) - Tips for optimizing performance
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
-- [Backups and Data Management](Backups-and-Data-Management) - Backup strategies and data handling
-- [Version Management](Version-Management) - Managing Minecraft and PaperMC versions
-- [Frequently Asked Questions](FAQ) - Common questions and answers
+- **Basic Setup**
+  - [Getting Started](Getting-Started) - Initial setup instructions
+  - [Docker Examples](Docker-Examples) - Docker command examples
+  - [Docker Compose](Docker-Compose) - Deployment with Docker Compose
+  - [Kubernetes](Kubernetes) - Kubernetes deployment examples
+- **Configuration & Management**
+  - [Configuration](Configuration) - Server configuration options
+  - [Version Management](Version-Management) - Managing Minecraft versions
+  - [Plugins](Plugins) - Installing and managing plugins
+  - [Backups and Data Management](Backups-and-Data-Management) - Backup strategies
+  - [Performance Tuning](Performance-Tuning) - Optimization tips
+- **Help**
+  - [Troubleshooting](Troubleshooting) - Common issues and solutions
+  - [FAQ](FAQ) - Frequently asked questions
+- **Community**
+  - [Contributing](Contributing) - How to contribute to this project
 
 ## Features
 
@@ -31,7 +35,7 @@ Welcome to the PaperMC Docker image wiki! This wiki provides detailed documentat
 ## Available Tags
 
 - `latest` - Points to the newest Minecraft version
-- `<version>` - Specific Minecraft version (e.g., `1.21.5`), which points to the same image as `<version>-<build>`
+- `<version>` - Specific Minecraft version (e.g., `1.21.5`)
 - `<version>-<build>` - Specific Minecraft version and Paper build (e.g., `1.21.5-20`)
 
 Example of tag relationships:
@@ -52,9 +56,13 @@ Only the three most recent minor versions are maintained, not all versions withi
 
 To find the latest available tags, check [Docker Hub](https://hub.docker.com/r/lexfrei/papermc/tags).
 
-## Contributing
+## External Documentation
 
-Contributions to the project and this documentation are welcome! See the [Contributing](Contributing) page for guidelines.
+- [PaperMC Official Documentation](https://docs.papermc.io/)
+- [Aikar's Flags Explanation](https://docs.papermc.io/paper/aikars-flags)
+- [Minecraft Wiki](https://minecraft.wiki/)
+- [Docker Documentation](https://docs.docker.com/)
+- [Kubernetes Documentation](https://kubernetes.io/docs/home/)
 
 ## License
 

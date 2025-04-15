@@ -42,6 +42,8 @@ To stop the server:
 docker-compose down
 ```
 
+> **Note**: This image is designed to use container runtime limits. The Java runtime will automatically detect and adapt to the container's memory limits, so you don't need to specify Java memory flags (Xms/Xmx) directly.
+
 ## Multi-Server Setup
 
 Running multiple Minecraft servers (like a survival and creative server) is straightforward with Docker Compose:
@@ -84,7 +86,9 @@ This configuration:
 - Uses different port mappings (25565 for survival, 25566 for creative)
 - Uses separate data directories for each server
 
-## Using with Dynmap
+## Advanced Configurations
+
+### Using with Dynmap
 
 If you're using the Dynmap plugin, you need to expose port 8123:
 
@@ -108,7 +112,7 @@ services:
     restart: unless-stopped
 ```
 
-## Adding a Backup Service
+### Adding a Backup Service
 
 You can add a scheduled backup service using Docker Compose:
 
@@ -123,7 +127,6 @@ services:
       - "25565:25565/tcp"
       - "25565:25565/udp"
     volumes:
-      - ./data:/data
       - minecraft-data:/data  # Named volume for backups
     deploy:
       resources:
@@ -157,7 +160,7 @@ This setup:
 - Takes daily backups of your server data
 - Stores compressed backups in the `./backups` directory
 
-## Advanced Example with Watchtower
+### Automatic Updates with Watchtower
 
 This example includes [Watchtower](https://containrrr.dev/watchtower/) to automatically update your PaperMC container when new versions are released:
 
@@ -215,7 +218,7 @@ services:
     volumes:
       - ./data:/data
     environment:
-      - JAVAFLAGS=-Xms2G -Xmx4G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200
+      - JAVAFLAGS=-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200
       - PAPERMC_FLAGS=--nojline --forceUpgrade
     deploy:
       resources:
@@ -223,6 +226,8 @@ services:
           memory: 4G
     restart: unless-stopped
 ```
+
+> **Important**: Do not set `-Xms` or `-Xmx` flags in `JAVAFLAGS`. The container automatically uses Docker's memory limits to configure the Java heap appropriately. Setting these manually can interfere with container memory management.
 
 ## Using a Specific Version
 
@@ -248,6 +253,60 @@ services:
     restart: unless-stopped
 ```
 
+## Advanced Server Setup with Monitoring
+
+Adding Prometheus and Grafana for monitoring:
+
+```yaml
+version: '3'
+
+services:
+  papermc:
+    image: lexfrei/papermc:latest
+    container_name: minecraft-server
+    ports:
+      - "25565:25565/tcp"
+      - "25565:25565/udp"
+    volumes:
+      - ./data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    restart: unless-stopped
+  
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    restart: unless-stopped
+  
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=secret
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:
+```
+
+Note: This requires additional setup for the Prometheus exporter.
+
 ## Troubleshooting Docker Compose
 
 If you encounter issues with your Docker Compose setup:
@@ -272,3 +331,11 @@ If you encounter issues with your Docker Compose setup:
    # From another terminal
    telnet localhost 25565
    ```
+
+## External Resources
+
+- [Docker Compose Documentation](https://docs.docker.com/compose/)
+- [Watchtower Documentation](https://containrrr.dev/watchtower/)
+- [Docker Compose File Reference](https://docs.docker.com/compose/compose-file/)
+- [Prometheus Documentation](https://prometheus.io/docs/introduction/overview/)
+- [Grafana Documentation](https://grafana.com/docs/)
